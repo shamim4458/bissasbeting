@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from './icons';
 import { useAuth, useSite, useMoney } from './store';
 import { fmtDate } from './api';
@@ -20,58 +20,84 @@ const STATUS_MAP = {
   upcoming: ['blue', 'Upcoming'], live: ['red', 'Live'], finished: ['', 'Finished'],
   blocked: ['red', 'Blocked'], admin: ['gold', 'Admin'], user: ['blue', 'User'],
 };
+
 export function StatusTag({ status }) {
-  const [cls, label] = STATUS_MAP[status] || ['', String(status || '—')];
-  return <span className={`tag ${cls}`}>{label}</span>;
+  const [cls, label] = STATUS_MAP[status] || ['', status || '—'];
+  return <span className={'tag ' + cls}>{label}</span>;
 }
+
+const EMOJI = { dice: '🎲', coinflip: '🪙', lucky6: '🎯', spin: '🎡' };
 
 export function GameCard({ game }) {
   return (
-    <Link to={`/games/${game.slug}`} className="game-card" data-testid={`game-card-${game.slug}`}>
-      <div className="game-thumb" style={{ background: `linear-gradient(140deg, ${game.color || '#16b76a'}, #0b1322 120%)` }}>
+    <Link to={'/games/' + game.slug} className="game-card" aria-label={game.title}>
+      <div className="game-thumb" style={{ background: `linear-gradient(140deg, ${game.color || '#16b76a'}, #0b1220 85%)` }}>
         {game.badge && <span className="game-badge">{game.badge}</span>}
-        <Icon name="game" size={44} style={{ opacity: 0.92 }} />
+        <span>{EMOJI[game.play_type] || '🎮'}</span>
       </div>
       <div className="game-meta">
         <div className="game-title">{game.title}</div>
-        <div className="game-provider"><span>{game.provider}</span><span>RTP {game.rtp}%</span></div>
+        <div className="game-provider"><span>{game.provider || 'Bissas Originals'}</span><span>RTP {game.rtp}%</span></div>
       </div>
     </Link>
   );
 }
 
-export function RequireAuth({ children }) {
-  const { user, loading } = useAuth();
-  const loc = useLocation();
-  if (loading) return <Loading />;
-  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
-  return children;
-}
-
-export function Stat({ k, v, icon }) {
+export function BannerSlider({ banners = [] }) {
+  const [i, setI] = useState(0);
+  const nav = useNavigate();
+  useEffect(() => {
+    if (banners.length < 2) return undefined;
+    const t = setInterval(() => setI((v) => (v + 1) % banners.length), 4500);
+    return () => clearInterval(t);
+  }, [banners.length]);
+  if (!banners.length) return null;
+  const b = banners[Math.min(i, banners.length - 1)];
+  const go = () => {
+    if (!b.link) return;
+    if (/^https?:\/\//.test(b.link)) window.location.href = b.link;
+    else nav(b.link);
+  };
   return (
-    <div className="stat-card">
-      <div className="k" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{icon && <Icon name={icon} size={13} />}{k}</div>
-      <div className="v">{v}</div>
+    <div className="hero" style={{ background: b.image_url ? `url(${b.image_url}) center/cover, ${b.gradient || '#0f9d58'}` : (b.gradient || 'linear-gradient(120deg,#0f9d58,#0a5c3a)') }} onClick={go} role="button" tabIndex={0}>
+      <div className="hero-slide">
+        <span className="hero-badge">★ {b.title ? 'Featured' : 'Offer'}</span>
+        <h2>{b.title}</h2>
+        {b.subtitle && <p>{b.subtitle}</p>}
+        {b.cta_text && <span className="hero-cta">{b.cta_text} →</span>}
+      </div>
+      {banners.length > 1 && (
+        <div className="hero-dots">
+          {banners.map((x, idx) => (
+            <i key={x.id} className={idx === i ? 'on' : ''} onClick={(e) => { e.stopPropagation(); setI(idx); }} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-export function TxTable({ transactions, showUser }) {
+export function StatCard({ k, v }) {
+  return <div className="stat-card"><div className="k">{k}</div><div className="v">{v}</div></div>;
+}
+
+export function TxTable({ transactions = [] }) {
   const money = useMoney();
-  if (!transactions || !transactions.length) return <Empty text="No transactions yet." />;
+  if (!transactions.length) return <Empty text="No transactions yet." />;
   return (
     <div className="table-wrap">
       <table className="tbl">
-        <thead><tr><th>Date</th>{showUser && <th>User</th>}<th>Type</th><th>Method / Note</th><th>Amount</th><th>Status</th></tr></thead>
+        <thead>
+          <tr><th>Date</th><th>Type</th><th>Method</th><th>Note</th><th>Amount</th><th>Status</th></tr>
+        </thead>
         <tbody>
           {transactions.map((t) => (
             <tr key={t.id}>
-              <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(t.created_at)}</td>
-              {showUser && <td><b>{t.username || '—'}</b></td>}
-              <td><span className="tag">{String(t.type || '').toUpperCase()}</span></td>
-              <td><div>{t.method || '—'}</div><div style={{ color: 'var(--muted)', fontSize: 12 }}>{t.note || t.reference || ''}</div></td>
-              <td className={t.amount >= 0 ? 'amount-pos' : 'amount-neg'} style={{ whiteSpace: 'nowrap' }}>{t.amount >= 0 ? '+' : '−'}{money(Math.abs(t.amount))}</td>
+              <td>{fmtDate(t.created_at)}</td>
+              <td style={{ textTransform: 'capitalize' }}>{t.type}</td>
+              <td>{t.method || '—'}</td>
+              <td>{t.note || '—'}</td>
+              <td className={t.amount >= 0 ? 'amount-pos' : 'amount-neg'}>{t.amount >= 0 ? '+' : ''}{money(t.amount)}</td>
               <td><StatusTag status={t.status} /></td>
             </tr>
           ))}
@@ -81,37 +107,25 @@ export function TxTable({ transactions, showUser }) {
   );
 }
 
-export function BannerSlot({ banners }) {
-  const [idx, setIdx] = React.useState(0);
-  const list = banners || [];
-  React.useEffect(() => {
-    if (list.length < 2) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % list.length), 5000);
-    return () => clearInterval(t);
-  }, [list.length]);
-  if (!list.length) return null;
-  const b = list[idx % list.length];
-  return (
-    <Link to={b.link || '/deposit'} className="hero" style={{ background: b.gradient || undefined }} data-testid="hero-banner">
-      <div className="hero-slide">
-        <span className="hero-badge">Bissas Betting</span>
-        <h2>{b.title}</h2>
-        {b.subtitle && <p>{b.subtitle}</p>}
-        <span className="hero-cta">{b.cta_text || 'View More'} →</span>
-      </div>
-      <div className="hero-dots">
-        {list.map((_, i) => <i key={i} className={i === idx ? 'on' : ''} onClick={(e) => { e.preventDefault(); setIdx(i); }} />)}
-      </div>
-    </Link>
-  );
+export function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  const loc = useLocation();
+  if (loading) return <Loading />;
+  if (!user) {
+    const next = encodeURIComponent(loc.pathname + loc.search);
+    return <Navigate to={'/login?next=' + next} replace />;
+  }
+  return children;
 }
 
 export function SettingsGate({ children }) {
-  const { site } = useSite();
-  if (String(site.settings.maintenance) === '1') {
+  const { site, loaded } = useSite();
+  const { user, loading } = useAuth();
+  if (!loaded || loading) return <Loading />;
+  if (site.settings.maintenance === '1' && !(user && user.role === 'admin')) {
     return (
-      <div className="container page" style={{ textAlign: 'center' }}>
-        <div className="card" style={{ maxWidth: 480, margin: '40px auto' }}>
+      <div className="page">
+        <div className="card" style={{ maxWidth: 480, margin: '40px auto', textAlign: 'center' }}>
           <Icon name="shield" size={40} style={{ color: 'var(--gold)', margin: '0 auto 10px' }} />
           <h2 style={{ marginBottom: 8 }}>Under Maintenance</h2>
           <p style={{ color: 'var(--muted)' }}>We are upgrading our systems. Please come back shortly.</p>
