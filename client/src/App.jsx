@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Outlet, Link, NavLink, useLocation } from 'react-router-dom';
+import { Routes, Route, Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth, useSite, useMoney } from './store';
 import { Icon } from './icons';
 import { Loading, SettingsGate } from './components';
@@ -59,7 +59,8 @@ function Brand({ s }) {
 }
 
 function Header() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const { site } = useSite();
   const money = useMoney();
   const s = site.settings;
@@ -84,6 +85,13 @@ function Header() {
           </Link>
           {user?.role === 'admin' && (
             <Link to="/admin" className="icon-btn" title="Admin Panel"><Icon name="shield" size={19} /></Link>
+          )}
+          {user && (
+            <button
+              type="button"
+              className="btn sm ghost desktop-only"
+              onClick={async () => { await logout(); navigate('/', { replace: true }); }}
+            >Logout</button>
           )}
           {!user && (
             <>

@@ -16,6 +16,10 @@ const TABS = [
 function AccountInner() {
   const auth = useAuth();
   const navigate = useNavigate();
+  const handleLogout = async () => {
+    await auth.logout();
+    navigate('/', { replace: true });
+  };
   const [tab, setTab] = useState('overview');
   const [wallet, setWallet] = useState(null);
   const [txs, setTxs] = useState(null);
@@ -81,6 +85,7 @@ function AccountInner() {
                 <button className="btn sm ghost" onClick={() => navigate('/games')}>Play Games</button>
                 <button className="btn sm ghost" onClick={() => navigate('/sports')}>Sports Bet</button>
                 <button className="btn sm ghost" onClick={() => navigate('/invite')}>Invite &amp; Earn</button>
+                <button className="btn sm ghost" onClick={handleLogout}>Logout</button>
               </div>
             </div>
             <div className="card" style={{ gridColumn: 'span 2' }}>

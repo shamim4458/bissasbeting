@@ -1024,7 +1024,7 @@ function AdminInner() {
         ))}
         <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <Link to="/" className="admin-nav">← Back to Site</Link>
-          <button className="admin-nav" onClick={() => { auth.logout(); window.location.href = '/'; }}>Logout</button>
+          <button className="admin-nav" onClick={async () => { await auth.logout(); window.location.href = '/'; }}>Logout</button>
         </div>
       </aside>
       <main className="admin-main">
