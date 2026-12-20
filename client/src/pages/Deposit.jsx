@@ -1,40 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { get, post, fmtDate } from '../api';
-import { useMoney, useAuth, useToast, copyText } from '../store';
+import { useMoney, useSite, useToast, copyText } from '../store';
 import { RequireAuth, Loading, Empty, StatusTag } from '../components';
 
 const METHODS = [
   { key: 'bkash', label: 'bKash', setting: 'deposit_bkash', color: '#e2136e' },
   { key: 'nagad', label: 'Nagad', setting: 'deposit_nagad', color: '#f6921e' },
   { key: 'rocket', label: 'Rocket', setting: 'deposit_rocket', color: '#8c3494' },
-  { key: 'bank', label: 'Bank Transfer', setting: null, color: '#2563eb' },
+  { key: 'bank', label: 'Bank Transfer', setting: 'bank_deposit_info', color: '#3b82f6' },
 ];
 
 function DepositInner() {
   const money = useMoney();
-  const auth = useAuth();
   const toast = useToast();
-  const settings = auth.siteSettings || comingSoonSettings();
-  return <DepositBody money={money} auth={auth} toast={toast} />;
-}
-
-/* settings are provided through Site context; keep the page self-contained */
-function comingSoonSettings() { return {}; }
-
-function DepositBody() {
-  const money = useMoney();
-  const toast = useToast();
-  const auth = useAuth();
-  const { site } = require('../store') ? window.__bb || {} : {};
-  return null;
-}
-
-function DepositPage() {
-  const money = useMoney();
-  const toast = useToast();
-  const auth = useAuth();
-  const { site } = useSiteSafe();
+  const { site } = useSite();
   const s = site.settings || {};
   const [method, setMethod] = useState('bkash');
   const [amount, setAmount] = useState('');
@@ -46,7 +25,7 @@ function DepositPage() {
   const [history, setHistory] = useState(null);
 
   function loadHistory() {
-    get('/me/deposits').then((d) => setHistory(d.deposits || [])).catch(() => setHistory([]));
+    get('/me/deposits').then((d) => setHistory(d.deposits || d || [])).catch(() => setHistory([]));
   }
   useEffect(() => { loadHistory(); }, []);
 
@@ -68,7 +47,7 @@ function DepositPage() {
     try {
       await post('/me/deposits', {
         amount: amt,
-        method: active.label,
+        method: active.key,
         sender_number: sender.trim(),
         txn_id: txn.trim(),
         promotion_id: promo ? Number(promo) : null,
@@ -92,9 +71,7 @@ function DepositPage() {
         <h3 style={{ marginTop: 0 }}>1. Choose payment method</h3>
         <div className="chips">
           {METHODS.map((m) => (
-            <button key={m.key} className={'chip' + (method === m.key ? ' on' : '')} onClick={() => setMethod(m.key)}>
-              {m.label}
-            </button>
+            <button key={m.key} className={'chip' + (method === m.key ? ' on' : '')} onClick={() => setMethod(m.key)}>{m.label}</button>
           ))}
         </div>
         <div className="ref-box" style={{ marginTop: 12 }}>
@@ -102,7 +79,7 @@ function DepositPage() {
             <small>{active.key === 'bank' ? 'Bank account details' : `Send money to this ${active.label} number`}</small>
             <div className="ref-link" style={{ color: active.color }}>{number || 'Contact support'}</div>
           </div>
-          {number && <button className="btn sm" onClick={() => copyText(number, toast)}>Copy</button>}
+          {number && <button type="button" className="btn sm" onClick={() => copyText(number, toast)}>Copy</button>}
         </div>
         <p style={{ color: 'var(--muted)', fontSize: 12, marginTop: 10 }}>
           Limits: {money(min)} – {money(max)}. {s.site_notice || ''}
@@ -175,5 +152,5 @@ function DepositPage() {
 }
 
 export default function Deposit() {
-  return <RequireAuth><DepositPage /></RequireAuth>;
+  return <RequireAuth><DepositInner /></RequireAuth>;
 }
