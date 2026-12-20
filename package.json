@@ -1,0 +1,23 @@
+{
+  "name": "bissasbetting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bissas Betting - full-stack gaming & betting platform",
+  "main": "server/index.js",
+  "scripts": {
+    "build": "cd client && npm install --no-audit --no-fund && npm run build",
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "test": "node server/tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "sql.js": "^1.12.0"
+  }
+}
