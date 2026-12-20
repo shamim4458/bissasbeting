@@ -259,8 +259,8 @@ router.post('/sports', (req, res) => {
   const sid = db.run('INSERT INTO sports (sport, league, home_team, away_team, start_time, status, score_home, score_away, minute, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)', [
     b.sport || 'Football', b.league || null, b.home_team, b.away_team, b.start_time || nowIso(), ['upcoming', 'live', 'finished'].includes(b.status) ? b.status : 'upcoming', 0, 0, b.minute || null, nowIso(),
   ]);
-  db.run('INSERT INTO markets (sport_id, name, odds_home, odds_draw, odds_away, status) VALUES (?,?,?,?,?,?)', [
-    sid, 'Match Winner', Number(b.odds_home) || 1.9, b.odds_draw !== undefined ? Number(b.odds_draw) || 0 : 3.3, Number(b.odds_away) || 2.4, 'open',
+  db.run('INSERT INTO markets (sport_id, name, odds_home, odds_draw, odds_away, status, created_at) VALUES (?,?,?,?,?,?,?)', [
+    sid, 'Match Winner', Number(b.odds_home) || 1.9, b.odds_draw !== undefined ? Number(b.odds_draw) || 0 : 3.3, Number(b.odds_away) || 2.4, 'open', nowIso(),
   ]);
   res.status(201).json({ sport: { ...db.get('SELECT * FROM sports WHERE id = ?', [sid]), markets: db.all('SELECT * FROM markets WHERE sport_id = ?', [sid]) } });
 });
@@ -291,8 +291,8 @@ router.post('/sports/:id/markets', (req, res) => {
   const s = db.get('SELECT * FROM sports WHERE id = ?', [req.params.id]);
   if (!s) return res.status(404).json({ error: 'Event not found.' });
   const b = req.body || {};
-  const id = db.run('INSERT INTO markets (sport_id, name, odds_home, odds_draw, odds_away, status) VALUES (?,?,?,?,?,?)', [
-    s.id, b.name || 'Match Winner', Number(b.odds_home) || 1.9, b.odds_draw !== undefined ? Number(b.odds_draw) || 0 : 3.3, Number(b.odds_away) || 2.4, 'open',
+  const id = db.run('INSERT INTO markets (sport_id, name, odds_home, odds_draw, odds_away, status, created_at) VALUES (?,?,?,?,?,?,?)', [
+    s.id, b.name || 'Market', Number(b.odds_home) || 1.9, b.odds_draw !== undefined ? Number(b.odds_draw) || 0 : 3.3, Number(b.odds_away) || 2.4, 'open', nowIso(),
   ]);
   res.status(201).json({ market: db.get('SELECT * FROM markets WHERE id = ?', [id]) });
 });

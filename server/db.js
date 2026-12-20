@@ -386,7 +386,7 @@ function seed() {
       const sid = run('INSERT INTO sports (sport, league, home_team, away_team, start_time, status, score_home, score_away, minute, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)', [
         s.sport, s.league, s.home_team, s.away_team, s.start_time, s.status, s.score_home || 0, s.score_away || 0, s.minute || null, new Date().toISOString(),
       ]);
-      run('INSERT INTO markets (sport_id, name, odds_home, odds_draw, odds_away, status) VALUES (?,?,?,?,?,?)', [sid, 'Match Winner', s.odds[0], s.odds[1], s.odds[2], 'open']);
+      run('INSERT INTO markets (sport_id, name, odds_home, odds_draw, odds_away, status, created_at) VALUES (?,?,?,?,?,?,?)', [sid, 'Match Winner', s.odds[0], s.odds[1], s.odds[2], 'open', new Date().toISOString()]);
     }
   }
   // Demo user for quick testing
