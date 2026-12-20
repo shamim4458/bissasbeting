@@ -77,22 +77,31 @@ export function BannerSlider({ banners = [] }) {
   );
 }
 
-export function StatCard({ k, v }) {
-  return <div className="stat-card"><div className="k">{k}</div><div className="v">{v}</div></div>;
+export function StatCard({ k, v, label, value, hint }) {
+  const key = k ?? label;
+  const val = v ?? value;
+  return (
+    <div className="stat-card">
+      <div className="k">{key}</div>
+      <div className="v">{val}</div>
+      {hint && <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>{hint}</div>}
+    </div>
+  );
 }
 
-export function TxTable({ transactions = [] }) {
+export function TxTable({ transactions = [], showUser = false }) {
   const money = useMoney();
   if (!transactions.length) return <Empty text="No transactions yet." />;
   return (
     <div className="table-wrap">
       <table className="tbl">
         <thead>
-          <tr><th>Date</th><th>Type</th><th>Method</th><th>Note</th><th>Amount</th><th>Status</th></tr>
+          <tr>{showUser && <th>User</th>}<th>Date</th><th>Type</th><th>Method</th><th>Note</th><th>Amount</th><th>Status</th></tr>
         </thead>
         <tbody>
           {transactions.map((t) => (
             <tr key={t.id}>
+              {showUser && <td>{t.username ? <b>{t.username}</b> : '—'}</td>}
               <td>{fmtDate(t.created_at)}</td>
               <td style={{ textTransform: 'capitalize' }}>{t.type}</td>
               <td>{t.method || '—'}</td>
