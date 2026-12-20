@@ -6,8 +6,8 @@ const SECRET = process.env.SESSION_SECRET || 'bissas-dev-secret-change-in-produc
 const COOKIE = 'bb_token';
 const MAX_AGE = 30 * 24 * 3600 * 1000;
 
-function sign(user) {
-  return jwt.sign({ id: user.id, role: user.role }, SECRET, { expiresIn: '30d' });
+function sign(id, role) {
+  return jwt.sign({ id: Number(id), role: role || 'user' }, SECRET, { expiresIn: '30d' });
 }
 
 function setAuthCookie(res, token) {
