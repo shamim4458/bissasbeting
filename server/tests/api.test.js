@@ -180,12 +180,12 @@ async function run() {
     assert.equal(refunded.balance, w0);
     assert.equal(refunded.locked_balance, 0);
     // new request -> approve
-    const wd2 = await req('POST', '/api/me/withdrawals', { amount: 450, bank_account_id: accId }, 'user');
+    const wd2 = await req('POST', '/api/me/withdrawals', { amount: 500, bank_account_id: accId }, 'user');
     assert.equal(wd2.status, 201);
     const appr2 = await req('POST', `/api/admin/withdrawals/${wd2.json.withdrawal.id}/approve`, {}, 'admin');
     assert.equal(appr2.status, 200);
     const done = (await req('GET', '/api/me/wallet', null, 'user')).json;
-    assert.equal(done.balance, Math.round((w0 - 450) * 100) / 100);
+    assert.equal(done.balance, Math.round((w0 - 500) * 100) / 100);
     assert.equal(done.locked_balance, 0);
     const tx = await req('GET', '/api/me/transactions?limit=20', null, 'user');
     assert.ok(tx.json.transactions.some((t) => t.type === 'refund' && t.amount === 500));
