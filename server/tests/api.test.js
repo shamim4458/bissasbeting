@@ -30,7 +30,7 @@ async function req(method, url, body, who) {
 }
 
 async function run() {
-  await new Promise((resolve) => { server = app.listen(0, '127.0.0.1', resolve); });
+  await new Promise((resolve) => { server = app.listen(0, '0.0.0.0', resolve); });
   base = 'http://127.0.0.1:' + server.address().port;
   const results = [];
   const step = async (name, fn) => { await fn(); results.push('ok - ' + name); };
